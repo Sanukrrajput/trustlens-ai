@@ -30,7 +30,7 @@ envVarGroups:
       - key: REFRESH_TOKEN_EXPIRE_DAYS
         value: '14'
       - key: CORS_ORIGINS
-        value: https://trustlens.onrender.com
+        value: https://trustlens-0r1f.onrender.com
       - key: ALLOWED_HOSTS
         value: '*'
       - key: RATE_LIMIT_PER_MINUTE

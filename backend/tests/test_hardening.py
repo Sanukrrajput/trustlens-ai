@@ -84,6 +84,29 @@ def test_invalid_operational_settings_are_rejected() -> None:
         Settings(rate_limit_window_seconds=0)
 
 
+def test_browser_extension_origin_is_allowed_for_api_preflight(client: TestClient) -> None:
+    extension_origin = "chrome-extension://" + "a" * 32
+    allowed = client.options(
+        "/api/v1/analysis/offer",
+        headers={
+            "Origin": extension_origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+    assert allowed.status_code == 200
+    assert allowed.headers["access-control-allow-origin"] == extension_origin
+
+    blocked = client.options(
+        "/api/v1/analysis/offer",
+        headers={
+            "Origin": "https://not-trustlens.example",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert blocked.headers.get("access-control-allow-origin") is None
+
+
 def test_request_id_is_echoed_and_logged(client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
     supplied = "Req" + uuid.uuid4().hex[:12]
     with caplog.at_level("INFO"):

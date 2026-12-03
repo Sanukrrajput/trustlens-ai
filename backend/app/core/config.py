@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://localhost:3000"]
     )
+    # Browser-extension origins are generated per install (and per store listing),
+    # so they cannot be pinned in a static list. Chrome extension IDs are 32
+    # characters in [a-p]. Set to an empty string to disable this allowance.
+    cors_origin_regex: str = r"chrome-extension://[a-p]{32}"
     allowed_hosts: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["*"])
     rate_limit_per_minute: int = 120
     rate_limit_window_seconds: int = 60
