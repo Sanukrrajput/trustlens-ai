@@ -139,22 +139,23 @@ Production behaviour is deliberately restrictive: `ENVIRONMENT=production` requi
 
 ## Verification commands
 
-Verified in this working tree on 20 November 2026:
+Verified in this working tree: latest web checks on 27 November 2026 and extension packaging on 3 December 2026.
 
 ```powershell
 # Backend: 115 passed
 .\.venv\Scripts\python.exe -m pytest backend/tests -q --tb=line
 
-# Frontend: 29 passed across 7 files
+# Frontend: 36 passed across 10 files
 cd frontend
 npm run test -- --run
 
 # Frontend production build: passed (tsc --noEmit && vite build)
 npm run build
 
-# Browser extension: 6 passed
+# Browser extension: 7 passed
 cd ../browser-extension
 npm test
+npm run package
 
 # From the repository root: lint, config, secret and dependency checks
 cd ..
@@ -201,6 +202,14 @@ The canonical template is [`.env.example`](.env.example). Empty values mean “n
 * **Not launch-ready.** Legal drafts are unreviewed, no production secrets or **live** payment provider are configured (only Razorpay test keys), container images were not built locally, and there is no penetration test or production deployment evidence. Secret and dependency audits are clean and blocking in CI; details are in [docs/SECURITY.md](docs/SECURITY.md). See [docs/LAUNCH_READINESS.md](docs/LAUNCH_READINESS.md).
 * **Repository state.** The TrustLens AI source of truth is <https://github.com/Sanukrrajput/trustlens-ai>. The frontend is published on free GitHub Pages at <https://sanukrrajput.github.io/trustlens-ai/> by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml); the public quick scan and published pricing work without an API, but API-backed accounts, persistent reports and intelligence checks still require the backend. The older HireShield Render hosts above are historical evaluation links and were not verified in the latest local run. Protected branches, release approvals and a production deployment process are still required before launch.
 * **Legacy code.** The previous SOC application is preserved under `legacy-threat-intel/` for reference. It is **not** active code, is not referenced by the running application or Compose files, and should not be described as part of the TrustLens AI product.
+
+---
+
+## Browser extension
+
+The Chrome/Edge Manifest V3 extension in [`browser-extension/`](browser-extension/) performs **user-triggered full-API scans of the active page**. It has no background worker, content script, history access or silent monitoring. Configure an API base URL plus your own access token in the popup; external lookups stay off. The public Pages site has no API, so use the [Render Blueprint](https://render.com/deploy?repo=https://github.com/Sanukrrajput/trustlens-ai) or your own FastAPI deployment for extension scans.
+
+Download the packaged **v1.1.0** extension: <https://sanukrrajput.github.io/trustlens-ai/downloads/trustlens-extension-1.1.0.zip>. Unzip it, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked** on the extracted folder. To rebuild it, run `npm run package` inside `browser-extension/`. See [browser-extension/README.md](browser-extension/README.md) for permissions, privacy limits and verification.
 
 ---
 

@@ -17,6 +17,7 @@ const elements = {
   apiBase: document.getElementById('api-base'),
   token: document.getElementById('token'),
   webBase: document.getElementById('web-base'),
+  settings: document.getElementById('settings'),
   saveSettings: document.getElementById('save-settings'),
   clearSettings: document.getElementById('clear-settings'),
 };
@@ -129,7 +130,9 @@ async function analyseCurrentPage() {
     const apiBase = normaliseBase(settings.apiBase);
     const token = String(settings.token || '').trim();
     if (!apiBase || !token) {
-      throw new Error('Save an API base URL and access token in Connection settings first.');
+      elements.settings.open = true;
+      elements.apiBase.focus();
+      throw new Error('Save an API base URL and access token in Connection settings first. The public Pages site has no API.');
     }
 
     // The API origin is granted only after this explicit click, never at install.

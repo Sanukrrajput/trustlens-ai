@@ -17,6 +17,8 @@ body {
 .header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .header h1 { font-size: 15px; margin: 0; }
 .header p { font-size: 11px; margin: 2px 0 0; color: #9fb0c3; }
+.quick-links { display: flex; gap: 10px; margin-top: 4px; font-size: 11px; }
+.fine a { color: #7fb0ff; }
 .mark {
   display: grid;
   place-items: center;

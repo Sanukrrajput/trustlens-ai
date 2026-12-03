@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { createPageExtractor } from '../lib/extract.js';
@@ -8,6 +8,7 @@ const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const manifest = JSON.parse(read('manifest.json'));
 const popupSource = read('popup.js');
+const popupHtml = read('popup.html');
 const extractorSource = read('lib/extract.js');
 
 test('manifest requests only the minimum install-time permissions', () => {
@@ -89,6 +90,21 @@ test('extractor reads only the active page and caps untrusted text', () => {
     globalThis.document = originalDocument;
     globalThis.location = originalLocation;
   }
+});
+
+test('extension is packaged with icons and honest setup links', () => {
+  const packageJson = JSON.parse(read('package.json'));
+  assert.equal(manifest.version, packageJson.version);
+  assert.equal(manifest.version, '1.1.0');
+  assert.deepEqual(Object.keys(manifest.icons).sort(), ['128', '16', '32', '48']);
+  for (const icon of Object.values(manifest.icons)) {
+    assert.match(icon, /^icons\/icon-\d+\.png$/);
+    assert.equal(existsSync(new URL(icon, root)), true, `missing icon: ${icon}`);
+  }
+  assert.match(popupHtml, /sanukrrajput\.github\.io\/trustlens-ai\/verify/);
+  assert.match(popupHtml, /trustlens-ai#browser-extension/);
+  assert.match(popupHtml, /public GitHub Pages site has no API/i);
+  assert.equal(packageJson.scripts.package, 'node scripts/package.mjs');
 });
 
 test('extractor reports a missing page instead of inventing content', () => {
