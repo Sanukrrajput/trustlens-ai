@@ -13,6 +13,9 @@ celery[redis]==5.7.0
 requests==2.34.2
 dnspython==2.9.2
 cryptography==50.0.2
+# In-memory MongoDB used by the documented evaluation deployment
+# (MONGODB_URI=mongomock://). Not used when a real MongoDB URI is configured.
+mongomock==4.3.0
 
 # Machine learning and document parsing
 numpy==2.5.5
